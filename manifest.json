@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "ALT TAB for browser with preview feature",
+  "version": "1.1",
+  "description": "Switch between browser tabs with an OS-Style Alt tab with visula previews",
+  "permissions": ["tabs", "scripting", "activeTab", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "switch-tab": {
+      "suggested_key": {
+        "defualt": "Alt+Shift+Right"
+      },
+      "description": "Open Alt+Tab preview switcher"
+    }
+  }
+}

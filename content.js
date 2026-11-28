@@ -274,7 +274,7 @@
 
       let previewContent = "";
       if (tab.preview) {
-        previewContent = `<img class="preview-img" src="${tab.preview}" alt="tab preview">`;
+        previewContent = `<img class="preview-img" src="${escapeHtml(tab.preview)}" alt="tab preview">`;
       } else {
         previewContent = `
           <div class="fallback-preview">
@@ -376,7 +376,7 @@
   }
 
   function confirmSwitch(targetTabId) {
-    const tabId = targetTabId || currentTabs[selectedIndex]?.id;
+    const tabId = targetTabId ?? currentTabs[selectedIndex]?.id;
     closeSwitcher();
     if (tabId) {
       chrome.runtime.sendMessage({ action: "switch_to_tab", tabId });
@@ -387,6 +387,7 @@
     isOpen = false;
     window.removeEventListener("keydown", onKeyDown, true);
     window.removeEventListener("keyup", onKeyUp, true);
+    window.removeEventListener("blur", closeSwitcher);
     if (hostElement && hostElement.parentNode) {
       hostElement.parentNode.removeChild(hostElement);
       hostElement = null;
@@ -395,7 +396,7 @@
   }
 
   function onKeyDown(e) {
-    if (!isOpen) return;
+    if (!isOpen || !currentTabs.length) return;
 
     if (e.key === "Tab" || e.key === "ArrowRight" || e.key === "ArrowDown") {
       e.preventDefault();
@@ -443,7 +444,8 @@
         render();
         window.addEventListener("keydown", onKeyDown, true);
         window.addEventListener("keyup", onKeyUp, true);
-      } else {
+        window.addEventListener("blur", closeSwitcher);
+      } else if (currentTabs.length) {
         // Switcher is already open, cycle to next tab
         selectedIndex = (selectedIndex + 1) % currentTabs.length;
         updateSelection();

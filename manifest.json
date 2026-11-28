@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ALT TAB for browser with preview feature",
   "version": "1.1",
-  "description": "Switch between browser tabs with an OS-Style Alt tab with visula previews",
+  "description": "Switch between browser tabs with an OS-Style Alt tab with visual previews",
   "permissions": ["tabs", "scripting", "activeTab", "storage"],
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -18,7 +18,7 @@
   "commands": {
     "switch-tab": {
       "suggested_key": {
-        "defualt": "Alt+Shift+Right"
+        "default": "Alt+Shift+Right"
       },
       "description": "Open Alt+Tab preview switcher"
     }

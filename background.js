@@ -28,7 +28,9 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 // Capture screenshot and update MRU when a tab becomes active
 async function captureActiveTab(tabId) {
   try {
-    const dataUrl = await chrome.tabs.captureVisibleTab(null, {
+    const tab = await chrome.tabs.get(tabId);
+    if (!tab || !tab.active) return;
+    const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
       format: "jpeg",
       quality: 45,
     });
@@ -68,6 +70,13 @@ async function getTabsInMruOrder(windowId) {
   // Add remaining tabs (e.g., opened before extension was loaded)
   for (const tab of tabMap.values()) {
     sorted.push(tab);
+  }
+
+  // Ensure the currently active tab is first so initialIndex = 1 never selects it
+  const activeIdx = sorted.findIndex((t) => t.active);
+  if (activeIdx > 0) {
+    const [active] = sorted.splice(activeIdx, 1);
+    sorted.unshift(active);
   }
 
   // Format tab data for the switcher UI
@@ -138,15 +147,7 @@ chrome.commands.onCommand.addListener(async (command) => {
 // Listen for messages from content script
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "switch_to_tab") {
-    chrome.tabs.update(message.tabId, { active: true });
-    sendResponse({ success: true });
-  }
-});
-
-// Listen for messages from content script
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === "switch_to_tab") {
-    chrome.tabs.update(message.tabId, { active: true });
+    chrome.tabs.update(message.tabId, { active: true }).catch(() => {});
     sendResponse({ success: true });
   }
 });
